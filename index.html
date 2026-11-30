@@ -50,6 +50,18 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        position: fixed !important;
+        left: 0; top: 0; width: 100%;
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 28px !important;
+        font-family: 'Noto Sans Telugu', sans-serif !important;
+      }
+    }
   </style>
 </head>
 <body class="hud-grid min-h-screen flex flex-col max-w-full overflow-x-hidden">
@@ -98,6 +110,9 @@
         <button type="button" data-mode="reels" class="mode-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800/80 text-slate-300 border border-slate-700 transition">
           📱 1-Min Reels/Shorts
         </button>
+        <button type="button" data-mode="image" class="mode-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800/80 text-slate-300 border border-slate-700 transition">
+          🎨 ఇమేజ్ క్రియేట్ / ఎడిట్
+        </button>
       </div>
 
       <!-- Messages -->
@@ -121,9 +136,22 @@
         </button>
       </div>
 
+      <!-- Chat Attached Image Preview -->
+      <div id="chatImgPreviewWrap" class="hidden glass-panel rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <img id="chatImgPreview" src="" alt="Attached" class="w-10 h-10 rounded-lg object-cover border border-sky-400/40" />
+          <span class="text-xs text-sky-300">ఫోటో జతచేయబడింది — ఎలా ఎడిట్ చేయాలో రాయండి</span>
+        </div>
+        <button id="clearChatImgBtn" type="button" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1">✕</button>
+      </div>
+
       <!-- Input Bar -->
-      <form id="chatForm" class="glass-panel rounded-2xl p-2 flex items-end gap-2">
-        <button id="micBtn" type="button" title="మాట్లాడండి (Voice Input)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 flex items-center justify-center shrink-0 border border-sky-500/25 transition">
+      <form id="chatForm" class="glass-panel rounded-2xl p-2 flex items-end gap-1.5">
+        <label title="ఫోటో జతచేయండి (Image Edit)" class="w-10 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/25 cursor-pointer transition">
+          <i data-lucide="image-plus" class="w-5 h-5"></i>
+          <input id="chatImgInput" type="file" accept="image/*" class="hidden" />
+        </label>
+        <button id="micBtn" type="button" title="మాట్లాడండి (Voice Input)" class="w-10 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 flex items-center justify-center shrink-0 border border-sky-500/25 transition">
           <i data-lucide="mic" class="w-5 h-5"></i>
         </button>
         <textarea id="chatInput" rows="1" placeholder="సూత్రతో మాట్లాడండి లేదా మీ ఐడియా రాయండి..." class="flex-1 bg-transparent text-sm text-slate-100 placeholder-slate-400 focus:outline-none resize-none py-2.5 px-1 max-h-28"></textarea>
@@ -135,14 +163,35 @@
 
     <!-- TAB 2: SCRIPT & IDEA VAULT -->
     <section id="tab-vault" class="hidden flex-col gap-3">
+      <!-- Story & Character Memory Card -->
+      <div class="glass-panel rounded-2xl p-3.5 space-y-2.5 border border-amber-400/25">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
+            🎭 కథ &amp; పాత్రల మెమరీ (Sutra దీన్ని గుర్తుంచుకుంటుంది)
+          </h2>
+          <button id="toggleMemoryBtn" type="button" class="text-[11px] text-sky-400 hover:underline">ఎడిట్ / చూడు</button>
+        </div>
+        <p id="storyMemoryPreview" class="text-xs text-slate-300 truncate">ఇంకా కథ/పాత్రలు సెట్ చేయలేదు — నొక్కి వివరాలు సేవ్ చేయండి.</p>
+        <div id="storyMemoryForm" class="hidden space-y-2 pt-1">
+          <input id="memTitleInput" type="text" placeholder="కథ / ప్రాజెక్ట్ పేరు (ఉదా: నా కొత్త సినిమా)" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+          <textarea id="memCharsInput" rows="3" placeholder="ప్రధాన పాత్రలు &amp; స్వభావం (ఉదా: హీరో - నిజాయితీ గల ఆఫీసర్; విలన్ - ...)" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400 resize-y"></textarea>
+          <button id="saveMemoryBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition">మెమరీ సేవ్ చేయి</button>
+        </div>
+      </div>
+
       <div class="glass-panel rounded-2xl p-3 flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
         <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
           <input id="vaultSearch" type="text" placeholder="మీ స్క్రిప్ట్‌లు, ఐడియాలు వెతకండి..." class="w-full bg-slate-900/80 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" />
         </div>
-        <button id="newNoteBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-semibold flex items-center justify-center gap-1.5 shrink-0 transition">
-          <i data-lucide="plus" class="w-4 h-4"></i> కొత్త స్క్రిప్ట్ / నోట్
-        </button>
+        <div class="flex gap-2 shrink-0">
+          <button id="voiceToVaultBtn" type="button" title="వాయిస్‌తో నేరుగా వాల్ట్‌లో సేవ్ చేయండి" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold border border-amber-400/30 flex items-center gap-1 transition">
+            🎙️ వాయిస్ నోట్
+          </button>
+          <button id="newNoteBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> కొత్త స్క్రిప్ట్ / నోట్
+          </button>
+        </div>
       </div>
 
       <!-- Category Filter -->
@@ -157,6 +206,53 @@
       <!-- Notes List -->
       <div id="vaultList" class="grid grid-cols-1 gap-3">
         <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB: MORNING BRIEF & DAILY TASKS -->
+    <section id="tab-brief" class="hidden flex-col gap-3">
+      <div class="glass-panel rounded-2xl p-4 space-y-3 border border-sky-400/25">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold text-white flex items-center gap-2">
+              <i data-lucide="sunrise" class="w-4 h-4 text-amber-400"></i> Morning Brief
+            </h2>
+            <p id="briefDateLabel" class="text-[11px] text-slate-400 mt-0.5"></p>
+          </div>
+          <button id="genBriefBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-semibold transition">
+            ✨ బ్రీఫ్ విను / చదువు
+          </button>
+        </div>
+        <div id="briefSummaryBox" class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">
+          "✨ బ్రీఫ్ విను / చదువు" నొక్కితే మీ పెండింగ్ పనులు, ముఖ్యమైన టాస్క్‌లు మరియు కథా ప్రగతిని బట్టి జార్విస్ స్టైల్ మార్నింగ్ బ్రీఫ్ సిద్ధమవుతుంది.
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+            <div id="statPending" class="text-base font-bold text-sky-400">0</div>
+            <div class="text-[10px] text-slate-400">Pending</div>
+          </div>
+          <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+            <div id="statImportant" class="text-base font-bold text-amber-400">0</div>
+            <div class="text-[10px] text-slate-400">Important</div>
+          </div>
+          <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+            <div id="statDone" class="text-base font-bold text-emerald-400">0</div>
+            <div class="text-[10px] text-slate-400">Done</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-3 space-y-2.5">
+        <div class="flex gap-2">
+          <input id="taskInput" type="text" placeholder="కొత్త పని / రిమైండర్ రాయండి..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+          <label class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] text-amber-300 cursor-pointer shrink-0">
+            <input id="taskImpCheck" type="checkbox" class="accent-amber-400" /> ⭐ ముఖ్యం
+          </label>
+          <button id="addTaskBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold shrink-0">యాడ్</button>
+        </div>
+        <div id="tasksList" class="space-y-2">
+          <!-- Rendered by JS -->
+        </div>
       </div>
     </section>
 
@@ -214,6 +310,34 @@
 
       <div class="glass-panel rounded-2xl p-4 space-y-3">
         <h2 class="text-base font-semibold text-white flex items-center gap-2">
+          <i data-lucide="audio-waveform" class="w-4 h-4 text-sky-400"></i> జార్విస్ వాయిస్ సెట్టింగ్స్ (Male Voice)
+        </h2>
+        <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+          <select id="voiceStyleSelect" class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-400">
+            <option value="jarvis">🤖 JARVIS Male (Deep, Calm British/Male Tone)</option>
+            <option value="natural">💬 Natural Voice (Default)</option>
+          </select>
+          <button id="testVoiceBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-semibold border border-sky-400/30 transition">
+            🔊 వాయిస్ టెస్ట్ చేయి
+          </button>
+        </div>
+        <div class="border-t border-slate-800 pt-3 space-y-2">
+          <label for="elevenKeyInput" class="block text-xs font-medium text-amber-300">ElevenLabs API Key (ఐచ్ఛికం — అల్ట్రా-రియలిస్టిక్ జార్విస్ వాయిస్ కోసం)</label>
+          <div class="flex gap-2">
+            <input id="elevenKeyInput" type="password" placeholder="sk_... (ఖాళీగా ఉంచితే ఫోన్ ఫ్రీ వాయిస్ పనిచేస్తుంది)" class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+            <button id="saveElevenBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold">సేవ్</button>
+          </div>
+          <select id="elevenVoiceSelect" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none">
+            <option value="JBFqnCBsd6RMkjVDRZzb">George — Warm British Male (JARVIS Style)</option>
+            <option value="pNInz6obpgDQGcFmaJgB">Adam — Deep Resonant Male</option>
+            <option value="onwK4e9ZLuTAKqWW03F9">Daniel — Crisp Calm Male</option>
+          </select>
+        </div>
+        <p class="text-[11px] text-slate-400">గమనిక: ElevenLabs కీ లేకపోయినా మీ ఫోన్ TTS ఇంజిన్‌లోని మగ గొంతుతో ఉచితంగా వినిపిస్తుంది.</p>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-semibold text-white flex items-center gap-2">
           <i data-lucide="hard-drive" class="w-4 h-4 text-amber-400"></i> స్టోరేజ్ &amp; బ్యాకప్
         </h2>
         <p id="storageStats" class="text-xs text-slate-300">సేవ్ చేసిన స్క్రిప్ట్‌లు: 0</p>
@@ -221,6 +345,10 @@
           <button id="exportBackupBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> అన్ని నోట్స్ డౌన్‌లోడ్ (JSON)
           </button>
+          <label class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-xs font-medium text-sky-300 border border-sky-400/30 flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> బ్యాకప్ రీస్టోర్ (JSON)
+            <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
           <button id="clearChatBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-rose-300 border border-slate-700 flex items-center gap-1.5 transition">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> చాట్ హిస్టరీ క్లియర్
           </button>
@@ -302,27 +430,33 @@
     </div>
   </div>
 
+  <div id="printArea" class="hidden"></div>
+
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-sky-500 text-slate-950 text-xs font-semibold shadow-lg"></div>
 
   <!-- Bottom Navigation -->
   <nav class="glass-panel fixed bottom-0 left-0 right-0 z-30 border-t border-sky-500/20 px-4 py-2">
-    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1.5">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 gap-1">
       <button type="button" data-tab="chat" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-sky-400 bg-sky-500/10">
-        <i data-lucide="message-square" class="w-5 h-5"></i>
-        <span class="text-[11px] font-medium mt-0.5">సూత్ర చాట్</span>
+        <i data-lucide="message-square" class="w-4 h-4"></i>
+        <span class="text-[10px] font-medium mt-0.5">సూత్ర చాట్</span>
+      </button>
+      <button type="button" data-tab="brief" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200">
+        <i data-lucide="sunrise" class="w-4 h-4"></i>
+        <span class="text-[10px] font-medium mt-0.5">బ్రీఫ్</span>
       </button>
       <button type="button" data-tab="storyboard" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200">
-        <i data-lucide="clapperboard" class="w-5 h-5"></i>
-        <span class="text-[11px] font-medium mt-0.5">స్టోరీబోర్డ్</span>
+        <i data-lucide="clapperboard" class="w-4 h-4"></i>
+        <span class="text-[10px] font-medium mt-0.5">స్టోరీబోర్డ్</span>
       </button>
       <button type="button" data-tab="vault" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200">
-        <i data-lucide="book-open" class="w-5 h-5"></i>
-        <span class="text-[11px] font-medium mt-0.5">స్క్రిప్ట్ వాల్ట్</span>
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span class="text-[10px] font-medium mt-0.5">స్క్రిప్ట్ వాల్ట్</span>
       </button>
       <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200">
-        <i data-lucide="settings" class="w-5 h-5"></i>
-        <span class="text-[11px] font-medium mt-0.5">సెట్టింగ్స్</span>
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span class="text-[10px] font-medium mt-0.5">సెట్టింగ్స్</span>
       </button>
     </div>
   </nav>
@@ -331,6 +465,7 @@
     const STORAGE_NOTES = 'sutra_vault_notes_v1';
     const STORAGE_CHAT = 'sutra_chat_history_v1';
     const STORAGE_KEY = 'sutra_gemini_api_key';
+    const STORAGE_MEMORY = 'sutra_story_memory_v1';
 
     const state = {
       activeTab: 'chat',
@@ -341,6 +476,12 @@
       vaultFilter: 'all',
       editingNoteId: null,
       apiKey: '',
+      attachedImage: null,
+      storyMemory: { title: '', characters: '' },
+      voiceStyle: 'jarvis',
+      elevenKey: '',
+      elevenVoiceId: 'JBFqnCBsd6RMkjVDRZzb',
+      tasks: [],
       notes: [],
       storyboardFrames: [
         {
@@ -418,6 +559,18 @@
         state.apiKey = '';
       }
       document.getElementById('apiKeyInput').value = state.apiKey;
+      state.storyMemory = safeGet(STORAGE_MEMORY, { title: '', characters: '' });
+      document.getElementById('memTitleInput').value = state.storyMemory.title || '';
+      document.getElementById('memCharsInput').value = state.storyMemory.characters || '';
+      updateMemoryPreview();
+      state.voiceStyle = safeGet('sutra_voice_style_v1', 'jarvis');
+      state.tasks = safeGet(STORAGE_TASKS, defaultTasks);
+      try { state.elevenKey = localStorage.getItem('sutra_eleven_key') || ''; } catch (e) {}
+      state.elevenVoiceId = safeGet('sutra_eleven_voice_id', 'JBFqnCBsd6RMkjVDRZzb');
+      document.getElementById('elevenKeyInput').value = state.elevenKey;
+      document.getElementById('elevenVoiceSelect').value = state.elevenVoiceId;
+      document.getElementById('voiceStyleSelect').value = state.voiceStyle;
+      if ('speechSynthesis' in window && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices();
       updateAiBadge();
     }
 
@@ -434,7 +587,7 @@
 
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['chat', 'storyboard', 'vault', 'settings'].forEach(t => {
+      ['chat', 'brief', 'storyboard', 'vault', 'settings'].forEach(t => {
         const sec = document.getElementById('tab-' + t);
         if (t === tabName) {
           sec.classList.remove('hidden');
@@ -452,6 +605,7 @@
       });
       if (tabName === 'vault') renderVault();
       if (tabName === 'storyboard') renderStoryboard();
+      if (tabName === 'brief') renderBrief();
       if (tabName === 'settings') {
         document.getElementById('storageStats').textContent = 'సేవ్ చేసిన స్క్రిప్ట్‌లు & నోట్స్: ' + state.notes.length;
       }
@@ -477,6 +631,19 @@
           ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-sky-500 text-slate-950 px-3.5 py-2.5 text-sm font-medium whitespace-pre-wrap'
           : 'max-w-[90%] rounded-2xl rounded-bl-sm bg-slate-800/90 border border-slate-700/80 text-slate-100 px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap';
         bubble.innerHTML = escapeHtml(msg.text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        if (msg.imageUrl) {
+          const imgEl = document.createElement('img');
+          imgEl.src = msg.imageUrl;
+          imgEl.alt = 'Sutra Image';
+          imgEl.className = 'mt-2 rounded-xl max-h-72 w-auto object-contain border border-slate-700/80';
+          bubble.appendChild(imgEl);
+          const dl = document.createElement('a');
+          dl.href = msg.imageUrl;
+          dl.download = 'sutra-image.png';
+          dl.className = 'inline-block mt-2 text-xs font-semibold text-amber-300 hover:underline';
+          dl.textContent = '⬇️ ఇమేజ్ డౌన్‌లోడ్ చేయి';
+          bubble.appendChild(dl);
+        }
         wrap.appendChild(bubble);
 
         if (!isUser) {
@@ -507,14 +674,64 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function speakText(text) {
+    function pickJarvisVoice(voices, isTeluguText) {
+      if (!voices || !voices.length) return null;
+      if (isTeluguText) {
+        return voices.find(v => v.lang.startsWith('te') && /male|rishi|mohan|prakash/i.test(v.name)) ||
+               voices.find(v => v.lang.startsWith('te')) || null;
+      }
+      // Prefer British / calm Male voices for Iron Man JARVIS feel
+      return voices.find(v => /en-GB/i.test(v.lang) && /male|daniel|ryan|george|arthur|oliver|libby|google uk english male/i.test(v.name)) ||
+             voices.find(v => /en-GB/i.test(v.lang) && !/female|hazel|sonia|kate|susan/i.test(v.name)) ||
+             voices.find(v => /^en/i.test(v.lang) && /male|daniel|alex|david|mark|rishi|prabhat/i.test(v.name)) ||
+             voices.find(v => /en-GB/i.test(v.lang)) ||
+             voices.find(v => /^en/i.test(v.lang)) || null;
+    }
+
+    async function speakText(text) {
+      const clean = text.replace(/\*\*/g, '').replace(/[#*`]/g, '');
+      if (state.elevenKey && state.elevenKey.trim() && state.voiceStyle === 'jarvis') {
+        try {
+          const res = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(state.elevenVoiceId), {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'xi-api-key': state.elevenKey.trim()
+            },
+            body: JSON.stringify({
+              text: clean.slice(0, 600),
+              model_id: 'eleven_multilingual_v2',
+              voice_settings: { stability: 0.55, similarity_boost: 0.78 }
+            })
+          });
+          if (res.ok) {
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const audio = new Audio(url);
+            audio.onended = () => URL.revokeObjectURL(url);
+            audio.play();
+            return;
+          }
+        } catch (e) {}
+      }
       if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const clean = text.replace(/\*\*/g, '');
+        const clean = text.replace(/\*\*/g, '').replace(/[#*`]/g, '');
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = state.voiceLang;
-        utter.rate = 1.0;
+        const hasTelugu = /[\u0C00-\u0C7F]/.test(clean);
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        if (state.voiceStyle === 'jarvis') {
+          const chosen = pickJarvisVoice(voices, hasTelugu);
+          if (chosen) utter.voice = chosen;
+          utter.lang = chosen ? chosen.lang : (hasTelugu ? 'te-IN' : 'en-GB');
+          utter.pitch = 0.82;
+          utter.rate = 0.96;
+        } else {
+          utter.lang = hasTelugu ? 'te-IN' : state.voiceLang;
+          utter.pitch = 1.0;
+          utter.rate = 1.0;
+        }
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     }
@@ -545,54 +762,123 @@
     }
 
     async function askSutra(userText) {
-      state.messages.push({ id: 'u_' + Date.now(), role: 'user', text: userText });
+      const attached = state.attachedImage;
+      state.attachedImage = null;
+      document.getElementById('chatImgPreviewWrap').classList.add('hidden');
+      document.getElementById('chatImgInput').value = '';
+
+      state.messages.push({
+        id: 'u_' + Date.now(),
+        role: 'user',
+        text: userText,
+        imageUrl: attached ? attached.dataUrl : ''
+      });
       safeSet(STORAGE_CHAT, state.messages);
       renderChat();
 
+      const wantsImage = state.mode === 'image' || !!attached || /(generate image|create image|make image|edit image|ఇమేజ్ తయారు|ఫోటో తయారు|ఇమేజ్ ఎడిట్|బొమ్మ గీయి)/i.test(userText);
       const loadingId = 'l_' + Date.now();
-      state.messages.push({ id: loadingId, role: 'assistant', text: 'ఆలోచిస్తున్నాను...' });
+      state.messages.push({
+        id: loadingId,
+        role: 'assistant',
+        text: wantsImage ? '🎨 ఇమేజ్ తయారు చేస్తున్నాను...' : 'ఆలోచిస్తున్నాను...'
+      });
       renderChat();
 
       let replyText = '';
+      let replyImageUrl = '';
+
       if (state.apiKey.trim()) {
         try {
-          const modePrompts = {
-            brainstorm: 'You are Sutra, a creative Telugu & English personal brainstorming partner. Give crisp, imaginative ideas.',
-            script: 'You are Sutra, a screenwriting assistant. Help write scenes, story beats, and scripts in clear Telugu/English.',
-            dialogue: 'You are Sutra, a dialogue writer. Offer punchy, natural Telugu/English dialogue options.',
-            chat: 'You are Sutra, a warm, witty personal AI friend like Jarvis. Reply concisely in the user language.',
-            reels: 'You are Sutra, a 1-minute Reels and YouTube Shorts creator assistant. Generate a structured 60-second vertical video script with timestamps (0-3s Hook, 3-20s Setup, 20-50s Core, 50-60s CTA), Telugu/English voiceover lines, scene-by-scene AI visual prompts (9:16), and hashtags.'
-          };
-          const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash'];
-          let lastErr = '';
-          for (const model of models) {
-            const res = await fetch(
-              'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
-              {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'x-goog-api-key': state.apiKey.trim()
-                },
-                body: JSON.stringify({
-                  systemInstruction: { parts: [{ text: (modePrompts[state.mode] || modePrompts.chat) + ' Always respond naturally like a warm, helpful conversational friend. If the user just says Hi or chats casually, reply naturally and briefly without forcing a story or script unless they ask.' }] },
-                  contents: state.messages
-                    .filter(m => m.id !== loadingId && (m.role === 'user' || m.role === 'assistant'))
-                    .slice(-12)
-                    .map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] }))
-                })
-              }
-            );
-            if (res.ok) {
-              const data = await res.json();
-              replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-              if (replyText) break;
-            } else {
-              const errBody = await res.text().catch(() => '');
-              lastErr = 'HTTP ' + res.status + ' ' + errBody.slice(0, 120);
+          if (wantsImage) {
+            const imgModels = ['gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-2.5-flash-image'];
+            const parts = [];
+            if (attached) {
+              parts.push({ inlineData: { mimeType: attached.mimeType, data: attached.base64 } });
             }
+            parts.push({ text: userText });
+            let lastErr = '';
+            for (const im of imgModels) {
+              const res = await fetch(
+                'https://generativelanguage.googleapis.com/v1beta/models/' + im + ':generateContent',
+                {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': state.apiKey.trim()
+                  },
+                  body: JSON.stringify({ contents: [{ role: 'user', parts }] })
+                }
+              );
+              if (res.ok) {
+                const data = await res.json();
+                const resParts = data?.candidates?.[0]?.content?.parts || [];
+                const imgPart = resParts.find(p => p.inlineData && p.inlineData.data);
+                const txtPart = resParts.find(p => p.text);
+                if (imgPart) {
+                  replyImageUrl = 'data:' + (imgPart.inlineData.mimeType || 'image/png') + ';base64,' + imgPart.inlineData.data;
+                  replyText = txtPart ? txtPart.text : 'మీ ఇమేజ్ సిద్ధమైంది!';
+                  break;
+                }
+              } else {
+                const eb = await res.text().catch(() => '');
+                lastErr = 'HTTP ' + res.status + ' ' + eb.slice(0, 100);
+              }
+            }
+            if (!replyImageUrl) throw new Error(lastErr || 'Image generation failed');
+          } else {
+            const todayStr = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
+            const modePrompts = {
+              brainstorm: 'You are Sutra, a creative Telugu & English personal brainstorming partner. Give crisp, imaginative ideas.',
+              script: 'You are Sutra, a screenwriting assistant. Help write scenes, story beats, and scripts in clear Telugu/English.',
+              dialogue: 'You are Sutra, a dialogue writer. Offer punchy, natural Telugu/English dialogue options.',
+              chat: 'You are Sutra, a warm, witty personal AI friend like Jarvis. Reply concisely in the user language.',
+              reels: 'You are Sutra, a 1-minute Reels and YouTube Shorts creator assistant. Generate a structured 60-second vertical video script with timestamps (0-3s Hook, 3-20s Setup, 20-50s Core, 50-60s CTA), Telugu/English voiceover lines, scene-by-scene AI visual prompts (9:16), and hashtags.'
+            };
+            const memBlock = (state.storyMemory.title || state.storyMemory.characters)
+              ? ' User Story Context — Title: ' + (state.storyMemory.title || 'Untitled') + '; Characters/Details: ' + (state.storyMemory.characters || '') + '.'
+              : '';
+            const sysText = (modePrompts[state.mode] || modePrompts.chat) + memBlock +
+              ' Today is ' + todayStr + '. Use Google Search when asked about recent movies, news, or current facts. Always respond naturally like a warm conversational friend without forcing a story unless asked.';
+            const historyContents = state.messages
+              .filter(m => m.id !== loadingId && (m.role === 'user' || m.role === 'assistant'))
+              .slice(-12)
+              .map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] }));
+
+            const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash'];
+            let lastErr = '';
+            for (const model of models) {
+              // First try with Live Google Search grounding; fallback without tools if needed
+              for (const useSearch of [true, false]) {
+                const payload = {
+                  systemInstruction: { parts: [{ text: sysText }] },
+                  contents: historyContents
+                };
+                if (useSearch) payload.tools = [{ google_search: {} }];
+                const res = await fetch(
+                  'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
+                  {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'x-goog-api-key': state.apiKey.trim()
+                    },
+                    body: JSON.stringify(payload)
+                  }
+                );
+                if (res.ok) {
+                  const data = await res.json();
+                  replyText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+                  if (replyText) break;
+                } else {
+                  const errBody = await res.text().catch(() => '');
+                  lastErr = 'HTTP ' + res.status + ' ' + errBody.slice(0, 120);
+                }
+              }
+              if (replyText) break;
+            }
+            if (!replyText) throw new Error(lastErr || 'Empty response');
           }
-          if (!replyText) throw new Error(lastErr || 'Empty response');
         } catch (err) {
           showToast('API ఎర్రర్: ' + (err.message || 'కనెక్ట్ కాలేదు'));
           replyText = generateDemoReply(userText, state.mode);
@@ -603,10 +889,10 @@
       }
 
       state.messages = state.messages.filter(m => m.id !== loadingId);
-      state.messages.push({ id: 'a_' + Date.now(), role: 'assistant', text: replyText });
+      state.messages.push({ id: 'a_' + Date.now(), role: 'assistant', text: replyText, imageUrl: replyImageUrl });
       safeSet(STORAGE_CHAT, state.messages);
       renderChat();
-      if (state.ttsEnabled) speakText(replyText);
+      if (state.ttsEnabled && replyText) speakText(replyText);
     }
 
     function renderVault() {
@@ -639,6 +925,7 @@
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
             <button type="button" data-action="brainstorm" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 hover:bg-sky-500/25">✨ సూత్రతో చర్చించు</button>
             <button type="button" data-action="edit" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">✏️ ఎడిట్</button>
+            <button type="button" data-action="pdf" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 hover:bg-amber-500/25">📄 PDF / ప్రింట్</button>
             <button type="button" data-action="delete" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-rose-300 hover:bg-rose-500/20 ml-auto">🗑️ తొలగించు</button>
           </div>
         `;
@@ -648,6 +935,7 @@
           document.getElementById('chatInput').focus();
         });
         card.querySelector('[data-action="edit"]').addEventListener('click', () => openNoteModal(note));
+        card.querySelector('[data-action="pdf"]').addEventListener('click', () => exportNoteToPdf(note));
         card.querySelector('[data-action="delete"]').addEventListener('click', () => {
           state.notes = state.notes.filter(x => x.id !== note.id);
           safeSet(STORAGE_NOTES, state.notes);
@@ -739,6 +1027,25 @@
         btn.addEventListener('click', () => askSutra(btn.dataset.prompt));
       });
 
+      document.getElementById('chatImgInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const dataUrl = ev.target.result;
+          const base64 = dataUrl.split(',')[1];
+          state.attachedImage = { dataUrl, base64, mimeType: file.type || 'image/png' };
+          document.getElementById('chatImgPreview').src = dataUrl;
+          document.getElementById('chatImgPreviewWrap').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('clearChatImgBtn').addEventListener('click', () => {
+        state.attachedImage = null;
+        document.getElementById('chatImgPreviewWrap').classList.add('hidden');
+        document.getElementById('chatImgInput').value = '';
+      });
+
       document.getElementById('chatForm').addEventListener('submit', e => {
         e.preventDefault();
         const input = document.getElementById('chatInput');
@@ -748,6 +1055,36 @@
         askSutra(val);
       });
 
+      document.getElementById('voiceStyleSelect').addEventListener('change', e => {
+        state.voiceStyle = e.target.value;
+        safeSet('sutra_voice_style_v1', state.voiceStyle);
+        showToast(state.voiceStyle === 'jarvis' ? '🤖 JARVIS Male వాయిస్ ఆన్ అయింది' : 'Natural వాయిస్ ఆన్ అయింది');
+      });
+      document.getElementById('genBriefBtn').addEventListener('click', generateMorningBrief);
+      document.getElementById('addTaskBtn').addEventListener('click', () => {
+        const inp = document.getElementById('taskInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const imp = document.getElementById('taskImpCheck').checked;
+        state.tasks.unshift({ id: 't_' + Date.now(), text: txt, important: imp, done: false });
+        safeSet(STORAGE_TASKS, state.tasks);
+        inp.value = '';
+        document.getElementById('taskImpCheck').checked = false;
+        renderBrief();
+      });
+      document.getElementById('saveElevenBtn').addEventListener('click', () => {
+        state.elevenKey = document.getElementById('elevenKeyInput').value.trim();
+        try { localStorage.setItem('sutra_eleven_key', state.elevenKey); } catch (e) {}
+        showToast(state.elevenKey ? 'ElevenLabs కీ సేవ్ చేయబడింది!' : 'ఫోన్ ఫ్రీ వాయిస్‌లోకి మారింది');
+      });
+      document.getElementById('elevenVoiceSelect').addEventListener('change', e => {
+        state.elevenVoiceId = e.target.value;
+        safeSet('sutra_eleven_voice_id', state.elevenVoiceId);
+      });
+
+      document.getElementById('testVoiceBtn').addEventListener('click', () => {
+        speakText('Good evening. Sutra systems are online and ready for your script.');
+      });
       document.getElementById('ttsToggleBtn').addEventListener('click', () => {
         state.ttsEnabled = !state.ttsEnabled;
         showToast(state.ttsEnabled ? 'వాయిస్ సమాధానం ఆన్ చేయబడింది' : 'వాయిస్ సమాధానం ఆఫ్ చేయబడింది');
@@ -812,6 +1149,53 @@
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         updateAiBadge();
         showToast('API కీ తొలగించబడింది');
+      });
+
+      document.getElementById('toggleMemoryBtn').addEventListener('click', () => {
+        document.getElementById('storyMemoryForm').classList.toggle('hidden');
+      });
+      document.getElementById('saveMemoryBtn').addEventListener('click', () => {
+        state.storyMemory = {
+          title: document.getElementById('memTitleInput').value.trim(),
+          characters: document.getElementById('memCharsInput').value.trim()
+        };
+        safeSet(STORAGE_MEMORY, state.storyMemory);
+        updateMemoryPreview();
+        document.getElementById('storyMemoryForm').classList.add('hidden');
+        showToast('కథ & పాత్రల మెమరీ సేవ్ చేయబడింది!');
+      });
+      document.getElementById('voiceToVaultBtn').addEventListener('click', startVoiceToVault);
+      document.getElementById('importBackupInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (!Array.isArray(imported)) throw new Error('Invalid JSON');
+            const existingIds = new Set(state.notes.map(n => n.id));
+            let added = 0;
+            imported.forEach(item => {
+              if (item && item.body && !existingIds.has(item.id)) {
+                state.notes.push({
+                  id: item.id || ('n_' + Date.now() + '_' + added),
+                  title: item.title || 'ఇంపోర్ట్ చేసిన నోట్',
+                  category: item.category || 'Note',
+                  body: item.body,
+                  updatedAt: item.updatedAt || new Date().toLocaleDateString('en-IN')
+                });
+                added++;
+              }
+            });
+            safeSet(STORAGE_NOTES, state.notes);
+            document.getElementById('storageStats').textContent = 'సేవ్ చేసిన స్క్రిప్ట్‌లు & నోట్స్: ' + state.notes.length;
+            showToast(added + ' నోట్స్ విజయవంతంగా రీస్టోర్ అయ్యాయి!');
+          } catch (err) {
+            showToast('సరైన Sutra JSON బ్యాకప్ ఫైల్ ఎంచుకోండి');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
       });
 
       document.getElementById('exportBackupBtn').addEventListener('click', () => {
@@ -1016,10 +1400,10 @@
       showToast('AI ఇమేజ్ జనరేట్ అవుతోంది...');
       try {
         const res = await fetch(
-          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=' + encodeURIComponent(state.apiKey.trim()),
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent',
           {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey.trim() },
             body: JSON.stringify({
               contents: [{ role: 'user', parts: [{ text: 'Create a cinematic storyboard frame illustration: ' + frame.prompt }] }]
             })
@@ -1108,10 +1492,10 @@
       showToast('AI తో ఇమేజ్ ఎడిట్ అవుతోంది...');
       try {
         const res = await fetch(
-          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=' + encodeURIComponent(state.apiKey.trim()),
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent',
           {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey.trim() },
             body: JSON.stringify({
               contents: [{
                 role: 'user',
@@ -1140,6 +1524,143 @@
         }
       } catch (e) {
         showToast('ఈ API టైర్‌లో AI ఎడిట్ లిమిట్ ఉంది — ఫిల్టర్స్/క్యాప్షన్స్ ఎడిటర్ వాడుకోండి');
+      }
+    }
+
+
+    function updateMemoryPreview() {
+      const prev = document.getElementById('storyMemoryPreview');
+      if (!prev) return;
+      if (state.storyMemory.title || state.storyMemory.characters) {
+        prev.textContent = (state.storyMemory.title ? state.storyMemory.title + ' — ' : '') + (state.storyMemory.characters || '');
+      } else {
+        prev.textContent = 'ఇంకా కథ/పాత్రలు సెట్ చేయలేదు — నొక్కి వివరాలు సేవ్ చేయండి.';
+      }
+    }
+
+    function exportNoteToPdf(note) {
+      const pa = document.getElementById('printArea');
+      pa.innerHTML = `
+        <div style="max-width:720px;margin:0 auto;font-family:sans-serif;color:#111;">
+          <div style="border-bottom:2px solid #0284c7;padding-bottom:8px;margin-bottom:16px;">
+            <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;">SUTRA SCREENPLAY VAULT • ${escapeHtml(note.category)}</div>
+            <h1 style="font-size:22px;font-weight:700;margin:6px 0 2px;">${escapeHtml(note.title)}</h1>
+            <div style="font-size:12px;color:#475569;">Date: ${escapeHtml(note.updatedAt || '')}</div>
+          </div>
+          <div style="white-space:pre-wrap;font-size:14px;line-height:1.8;">${escapeHtml(note.body)}</div>
+        </div>
+      `;
+      pa.classList.remove('hidden');
+      try { window.print(); } catch (e) { showToast('ప్రింట్ / PDF డైలాగ్ అందుబాటులో లేదు'); }
+      setTimeout(() => pa.classList.add('hidden'), 600);
+    }
+
+    function startVoiceToVault() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ సపోర్ట్ లేదు');
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = state.voiceLang;
+      rec.interimResults = false;
+      showToast('🎙️ మీ ఐడియా చెప్పండి — నేరుగా వాల్ట్‌లో సేవ్ అవుతుంది...');
+      rec.onresult = ev => {
+        const spoken = ev.results[0][0].transcript;
+        const today = new Date().toLocaleDateString('en-IN');
+        state.notes.unshift({
+          id: 'n_' + Date.now(),
+          title: '🎙️ వాయిస్ నోట్ — ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+          category: 'Idea',
+          body: spoken,
+          updatedAt: today
+        });
+        safeSet(STORAGE_NOTES, state.notes);
+        renderVault();
+        showToast('వాయిస్ నోట్ వాల్ట్‌లో సేవ్ అయింది!');
+      };
+      rec.onerror = () => showToast('వాయిస్ స్పష్టంగా వినిపించలేదు, మళ్లీ ప్రయత్నించండి');
+      try { rec.start(); } catch (e) {}
+    }
+
+
+    const STORAGE_TASKS = 'sutra_tasks_v1';
+    const defaultTasks = [
+      { id: 't1', text: 'కొత్త కథ సీన్ 1 డైలాగ్స్ పూర్తి చేయడం', important: true, done: false },
+      { id: 't2', text: '1-Min రీల్ కోసం స్టోరీబోర్డ్ ఫ్రేమ్స్ తనిఖీ చేయడం', important: false, done: false }
+    ];
+
+    function renderBrief() {
+      const lbl = document.getElementById('briefDateLabel');
+      if (lbl) lbl.textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const pending = state.tasks.filter(t => !t.done).length;
+      const imp = state.tasks.filter(t => !t.done && t.important).length;
+      const done = state.tasks.filter(t => t.done).length;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statImportant').textContent = imp;
+      document.getElementById('statDone').textContent = done;
+
+      const list = document.getElementById('tasksList');
+      list.innerHTML = '';
+      if (!state.tasks.length) {
+        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">పెండింగ్ పనులు ఏవీ లేవు!</p>';
+        return;
+      }
+      state.tasks.forEach(t => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-900/75 border border-slate-800 rounded-xl px-3 py-2';
+        row.innerHTML = `
+          <label class="flex items-center gap-2 flex-1 cursor-pointer">
+            <input type="checkbox" ${t.done ? 'checked' : ''} class="accent-sky-400" />
+            <span class="text-xs ${t.done ? 'line-through text-slate-500' : 'text-slate-100'}">${t.important && !t.done ? '⭐ ' : ''}${escapeHtml(t.text)}</span>
+          </label>
+          <button type="button" class="text-xs text-rose-400 hover:text-rose-300 px-1.5">✕</button>
+        `;
+        row.querySelector('input').addEventListener('change', () => {
+          t.done = !t.done;
+          safeSet(STORAGE_TASKS, state.tasks);
+          renderBrief();
+        });
+        row.querySelector('button').addEventListener('click', () => {
+          state.tasks = state.tasks.filter(x => x.id !== t.id);
+          safeSet(STORAGE_TASKS, state.tasks);
+          renderBrief();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    async function generateMorningBrief() {
+      const box = document.getElementById('briefSummaryBox');
+      const pendingList = state.tasks.filter(t => !t.done);
+      const impList = pendingList.filter(t => t.important);
+      if (!state.apiKey.trim()) {
+        const fallback = 'శుభోదయం! మీకు ప్రస్తుతం ' + pendingList.length + ' పెండింగ్ పనులు ఉన్నాయి (' + impList.length + ' ముఖ్యమైనవి). ' +
+          (impList[0] ? 'మొదట "' + impList[0].text + '" తో ప్రారంభించండి.' : 'మీ స్క్రిప్ట్ వాల్ట్‌లో ' + state.notes.length + ' నోట్స్ ఉన్నాయి.');
+        box.textContent = fallback;
+        if (state.ttsEnabled) speakText(fallback);
+        return;
+      }
+      box.textContent = 'మీ మార్నింగ్ బ్రీఫ్ సిద్ధమవుతోంది...';
+      try {
+        const prompt = 'Give a concise, energetic 3-4 line JARVIS-style Morning Brief in Telugu. Today is ' +
+          new Date().toLocaleDateString('en-IN') + '. Pending tasks: ' +
+          (pendingList.map(t => (t.important ? '[IMPORTANT] ' : '') + t.text).join('; ') || 'None') +
+          '. Saved scripts count: ' + state.notes.length +
+          '. Story in progress: ' + (state.storyMemory.title || 'None') + '.';
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey.trim() },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+        });
+        if (!res.ok) throw new Error('API Error');
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'బ్రీఫ్ సిద్ధం కాలేదు.';
+        box.textContent = txt;
+        if (state.ttsEnabled) speakText(txt);
+      } catch (e) {
+        const fallback = 'శుభోదయం! మీకు ' + pendingList.length + ' పెండింగ్ పనులు ఉన్నాయి.';
+        box.textContent = fallback;
       }
     }
 
